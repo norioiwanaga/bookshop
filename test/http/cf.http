@@ -1,0 +1,54 @@
+@authUrl=https://443fbfb5trial.authentication.us10.hana.ondemand.com
+@clientid=sb-bookshop-443fbfb5trial-dev!t505844
+@clientsecret=a3a51c4e-ce89-4629-9204-82faf0663ec3$uOoZ8iZeLyi10QflrgZGH5MGlmhB93wLfVagaP3A4sk=
+@server=https://443fbfb5trial-dev-bookshop-srv.cfapps.us10-001.hana.ondemand.com
+
+### Get Token
+# @name client_credentials_grant
+POST {{authUrl}}/oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id={{clientid}}&client_secret={{clientsecret}}
+
+###
+GET {{server}}/odata/v4/catalog/Books?
+Authorization: Bearer {{client_credentials_grant.response.body.access_token}}
+
+
+###
+#
+# Browse Books
+#
+GET {{server}}/odata/v4/catalog/Books?
+Authorization: Bearer {{client_credentials_grant.response.body.access_token}}
+  # &$select=title,stock
+  # &$expand=currency
+  # &sap-language=de
+
+###
+#
+# Get Author wit ID 101
+#
+GET {{server}}/odata/v4/catalog/Authors(101)
+Authorization: Bearer {{client_credentials_grant.response.body.access_token}}
+
+###
+#
+# Update Author with ID 101
+#
+POST {{server}}/odata/v4/catalog/Authors
+Content-Type: application/json
+Authorization: Bearer {{client_credentials_grant.response.body.access_token}}
+
+{"ID": 101, "name": "Some Author"}
+
+
+###
+#
+# Order a Book
+#
+POST {{server}}/odata/v4/catalog/Orders
+Content-Type: application/json;IEEE754Compatible=true
+Authorization: Bearer {{client_credentials_grant.response.body.access_token}}
+
+{"book_ID": 201, "amount": 5}
